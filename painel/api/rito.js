@@ -10,7 +10,7 @@ import { enviar } from '../servidor/src/http.js';
 
 Object.assign(process.env, {
   HUD: '0', COOKIE_SECURE: '1', TRUST_PROXY: '1',
-  PG_MAX_CONEXOES: '3', DB_SEM_PREPARO: '1', WHATSAPP_PROVEDOR: 'simulador',
+  PG_MAX_CONEXOES: '2', DB_SEM_PREPARO: '1', WHATSAPP_PROVEDOR: 'simulador',
   IA_CONTA_CHATGPT: '0', RITO_URL_PUBLICA: 'https://www.maxsuellbomfim.com.br/admin',
 });
 let pronto;
@@ -65,7 +65,10 @@ export default async function handler(req,res) {
     req.url = '/api/' + rota + url.search;
     return await tratar(req,res);
   } catch (e) {
-    console.error('Rito indisponível', String(e.code || e.name).slice(0,45));
+    const motivo = /max.?clients|too many|pool_size|connection limit/i.test(e.message) ? 'limite de conexões' :
+      /tenant or user/i.test(e.message) ? 'papel não encontrado' :
+      /timeout/i.test(e.message) ? 'tempo esgotado' : 'falha de serviço';
+    console.error('Rito indisponível', String(e.code || e.name).slice(0,45), motivo);
     if (!res.headersSent) return enviar(res,503,{erro:'Rito temporariamente indisponível.'});
     res.destroy();
   }

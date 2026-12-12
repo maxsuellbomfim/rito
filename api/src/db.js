@@ -41,7 +41,10 @@ export function abrirBanco(url = process.env.DATABASE_URL) {
     // statement_timeout: uma consulta presa não segura a conexão (o pool é pequeno e comConta a usa a requisição
     // inteira). idle_in_transaction: transação esquecida aberta é derrubada. 0 desliga (PG_TEMPO_CONSULTA_MS=0).
     options: process.env.VERCEL === '1' ? undefined : `-c timezone=${FUSO} -c statement_timeout=${TEMPO_CONSULTA_MS} -c idle_in_transaction_session_timeout=${TEMPO_CONSULTA_MS * 2}`,
-    idleTimeoutMillis: 30000,
+    // Na Vercel a instância pode ser suspensa antes do temporizador de inatividade.
+    // A sessão fica reservada durante comConta(), inclusive nas transações, e é
+    // devolvida ao Supavisor quando o cliente é liberado.
+    ...(ssl ? {maxUses: 1, idleTimeoutMillis: 1000} : {idleTimeoutMillis: 30000}),
     connectionTimeoutMillis: 10000,
   });
   pool.on('error', (e) => console.error('PostgreSQL (conexão ociosa):', e.message));
@@ -52,8 +55,20 @@ export function abrirBanco(url = process.env.DATABASE_URL) {
 // testes). Superusuário e dono das tabelas passam por cima da RLS; o papel da aplicação não. O SET ROLE roda (com
 // await) na primeira vez que cada conexão sai do pool, antes de qualquer consulta.
 const PAPEL = process.env.DB_PAPEL || '';
+async function adquirirCliente() {
+  const p = pool || abrirBanco();
+  if (process.env.VERCEL !== '1') return p.connect();
+  // Só a aquisição é repetida. Jamais repetir gravações ou transações.
+  for (let i = 0; ; i++) {
+    try { return await p.connect(); } catch (e) {
+      const lotado = ['53300', 'XX000', '08006', 'ECONNRESET'].includes(e.code);
+      if (!lotado || i >= 4) throw e;
+      await new Promise(resolve => setTimeout(resolve, 120 * 2 ** i + Math.random() * 170));
+    }
+  }
+}
 async function conectar() {
-  const c = await (pool || abrirBanco()).connect();
+  const c = await adquirirCliente();
   if (process.env.VERCEL === '1' && !c.ritoPreparado) {
     try {
       await c.query("SET search_path TO rito, pg_catalog; SET TIME ZONE 'America/Sao_Paulo'; SET statement_timeout = '30s'; SET idle_in_transaction_session_timeout = '60s'");
