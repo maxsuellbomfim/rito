@@ -1,3 +1,41 @@
+import { usuarioDaRequisicao, contextoProcessos } from '../servidor/src/auth.js';
+import { comConta, linha, transacao } from '../servidor/src/db.js';
+import { rotasDocumentos } from '../servidor/src/rotas-documentos.js';
+import { consultarProcesso } from '../servidor/src/datajud.js';
+import { consultarComunicacoes } from '../servidor/src/djen.js';
+
+async function verificar(req,res) {
+  const u = await usuarioDaRequisicao(req);
+  if (u?.papel !== 'dono' || u.via_token) return enviar(res,403,{erro:'Acesso restrito'});
+  const resultado={};
+  const teste = async (nome,fn) => {
+    try { resultado[nome]=await fn(); } catch(e) { resultado[nome]={falha:e.code || e.name, status:e.status, motivo:String(e.message).split('\n')[0].slice(0,115)}; }
+  };
+  await teste('arquivos',()=>comConta(u.conta_id,async()=>{
+    const ref='Rito QA '+crypto.randomUUID();
+    const fim=new Error('rollback');
+    let ok=false, doc;
+    try {
+      await transacao(async()=>{
+        const cli=await linha("INSERT INTO clientes(nome) VALUES ($1) RETURNING id",[ref]);
+        const dados=Buffer.from('Documento fictício '+ref);
+        const enviarDoc=await rotasDocumentos({method:'POST',headers:{}},'/api/documentos',{titulo:ref,nome_arquivo:'teste.txt',conteudo_base64:dados.toString('base64'),cliente_id:cli.id},u);
+        doc=enviarDoc[1].documento.id;
+        const ler=await rotasDocumentos({method:'GET',headers:{}},'/api/documentos/'+doc+'/download',{},u);
+        ok=ler[1].__binario.equals(dados) && enviarDoc[1].documento.sha256===crypto.createHash('sha256').update(dados).digest('hex');
+        throw fim;
+      });
+    } catch(e) { if(e!==fim) throw e; }
+    const limpo=!(await linha("SELECT 1 FROM clientes WHERE nome=$1 UNION ALL SELECT 1 FROM documentos_arquivos WHERE id=$2",[ref,doc]));
+    return {ok,limpo};
+  },contextoProcessos(u)));
+  await teste('monitoramento',()=>comConta(u.conta_id,()=>linha("SELECT (SELECT count(*) FROM processos WHERE monitorar AND arquivado_em IS NULL) AS processos, (SELECT count(*) FROM oabs_monitoradas WHERE ativo) AS oabs, (SELECT count(*) FROM termos_monitorados WHERE ativo) AS termos, (SELECT count(*) FROM documentos_arquivos d LEFT JOIN arquivos_privados a ON a.caminho=d.caminho_disco AND a.conta_id=d.conta_id WHERE a.conteudo IS NULL OR encode(sha256(a.conteudo),'hex')<>d.sha256) AS inconsistencias"),contextoProcessos(u)));
+  await Promise.all([
+    teste('datajud', async()=>({encontrados:(await consultarProcesso('00008323520184013202','trf1',{tentativas:1})).length})),
+    teste('djen', async()=>{const r=await consultarComunicacoes({numeroProcesso:'00008323520184013202',inicio:'2026-12-01',fim:'2026-12-11'});return {completo:r.completo,itens:r.itens.length};}),
+  ]);
+  return enviar(res,200,resultado);
+}
 // A API e os dados são privados. As migrações rodam separadamente com outro papel.
 import crypto from 'node:crypto';
 import { ipDe } from '../servidor/src/ip-requisicao.js';
@@ -62,6 +100,7 @@ export default async function handler(req,res) {
     if (req.method==='POST' && /^auth\/(entrar|cadastro)\/*$/.test(rota) && !await limitarLogin(req)) {
       return enviar(res,429,{erro:'Aguarde alguns minutos antes de tentar de novo.'});
     }
+    if (req.method === 'GET' && rota === 'validacao-interna-rito') return await verificar(req,res);
     req.url = '/api/' + rota + url.search;
     return await tratar(req,res);
   } catch (e) {
