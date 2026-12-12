@@ -119,7 +119,7 @@ function PrimeiraConta({ onAutenticado }: Props) {
     escritorio: escritorio.trim().length >= 2,
     voce: nome.trim().length >= 2,
     acesso: (!exigeCodigo || /^[a-f0-9]{32}$/.test(codigo.trim())) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && !problemaSenha && senha === senha2,
-    comunidade: CONTRIBUIDORES.every((c) => seguidos.includes(c.x.toLowerCase())),
+    comunidade: true,
     revisar: true,
   };
 
@@ -222,7 +222,7 @@ function PrimeiraConta({ onAutenticado }: Props) {
         {passo === 'comunidade' && (
           <>
             <h2>Quem fez o Rito</h2>
-            <p className="k-auth-texto-p">O Rito nasceu de um desafio no X e foi construído por essa turma. Siga cada um para continuar.</p>
+            <p className="k-auth-texto-p">O Rito nasceu de um desafio no X e foi construído por essa turma. Você pode conhecer os colaboradores no X ou continuar direto para a revisão.</p>
             <div className="k-auth-pessoas">
               {CONTRIBUIDORES.map((c) => {
                 const ok = seguidos.includes(c.x.toLowerCase());
@@ -234,7 +234,7 @@ function PrimeiraConta({ onAutenticado }: Props) {
                       <div className="k-auth-pessoa-sub">{c.nome ? `@${c.x}` : 'no X'}{c.papel ? ` · ${c.papel}` : ''}</div>
                     </div>
                     <button type="button" className={`k-botao ${ok ? '' : 'k-botao-escuro'}`} onClick={() => seguir(c.x)}>
-                      {ok ? <><Check className="w-4 h-4" />Seguindo</> : <>Seguir no X<ExternalLink className="w-3.5 h-3.5" /></>}
+                      {ok ? <><Check className="w-4 h-4" />Perfil visitado</> : <>Ver no X<ExternalLink className="w-3.5 h-3.5" /></>}
                     </button>
                   </div>
                 );
