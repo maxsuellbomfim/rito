@@ -505,7 +505,7 @@ export async function api<T>(
     });
   } catch {
     throw new ErroApi(
-      'Não foi possível conectar ao PautaPro. Verifique sua conexão e tente novamente.',
+      'Não foi possível conectar na API do Rito. Verifique se `api/` está rodando em http://127.0.0.1:3000.',
       0,
     );
   }

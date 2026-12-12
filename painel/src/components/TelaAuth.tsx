@@ -1,11 +1,10 @@
 // Entrada do painel. Só "Entrar": escritório novo não se cria aqui (quem chega depois é convidado pela Equipe).
 // Instalação nova, sem nenhum escritório no banco: abre o passo a passo da primeira conta (escritório → você →
-// acesso → revisar). O servidor só aceita esse cadastro enquanto não existe escritório.
+// acesso → quem fez o Rito → revisar). O servidor só aceita esse cadastro enquanto não existe escritório.
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Building2, Check, KeyRound, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2, CalendarClock, Check, ExternalLink, KeyRound, MessageCircle, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { authApi, ErroApi, type SessaoRito } from '../lib/api';
-
-import { Simbolo, Assinatura, NomeProduto } from './Identidade';
+import { CONTRIBUIDORES, linkSeguir } from '../lib/pedagio';
 
 interface Props {
   onAutenticado: (sessao: SessaoRito) => void;
@@ -19,6 +18,9 @@ export function TelaAuth({ onAutenticado }: Props) {
 
   return (
     <div className="k-auth sl-palco k-pagina">
+      {/* foto: colunata em preto e branco (Pexels 21263262, a mesma da landing; ver landing/CREDITOS.md) */}
+      <img className="k-auth-foto" src="/entrada-colunas.webp" alt="" />
+      <div className="k-auth-veu" />
       {estado && (estado.primeira_conta ? <PrimeiraConta onAutenticado={onAutenticado} /> : <Entrar onAutenticado={onAutenticado} />)}
     </div>
   );
@@ -47,11 +49,15 @@ function Entrar({ onAutenticado }: Props) {
   return (
     <div className="k-auth-palco">
       <Lateral>
-        <div className="pp-manifesto"><small>GESTÃO PARA ADVOGADOS</small><h1>Coloque o crescimento do seu escritório <em>em pauta.</em></h1></div>
+        <h1>O escritório em ordem,<br />sem perder <em>um prazo</em>.</h1>
+        <ul className="k-auth-pontos">
+          <li><CalendarClock className="w-4 h-4" strokeWidth={1.8} /><span><b>Radar</b>prazos e intimações do dia</span></li>
+          <li><MessageCircle className="w-4 h-4" strokeWidth={1.8} /><span><b>WhatsApp</b>um número por equipe</span></li>
+          <li><ShieldCheck className="w-4 h-4" strokeWidth={1.8} /><span><b>Cargos</b>cada um vê o que precisa</span></li>
+        </ul>
       </Lateral>
       <form onSubmit={enviar} className="k-auth-form k-auth-cartao">
-        <div className="pp-eyebrow">ÁREA RESTRITA</div>
-        <h2>Entre no PautaPro</h2>
+        <h2>Entrar</h2>
         <label className="k-campo">
           <span>E-mail</span>
           <input className="k-input" type="email" required autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -72,7 +78,8 @@ function Entrar({ onAutenticado }: Props) {
 }
 
 // ---------- primeira conta (passo a passo) ----------
-type Passo = 'escritorio' | 'voce' | 'acesso' | 'revisar';
+type Passo = 'escritorio' | 'voce' | 'acesso' | 'comunidade' | 'revisar';
+const SEGUIDOS = 'rito-pedagio-seguidos';
 
 function PrimeiraConta({ onAutenticado }: Props) {
   const passos = useMemo(() => {
@@ -80,9 +87,10 @@ function PrimeiraConta({ onAutenticado }: Props) {
       { id: 'escritorio', titulo: 'Escritório', icone: Building2 },
       { id: 'voce', titulo: 'Você', icone: UserRound },
       { id: 'acesso', titulo: 'Acesso', icone: KeyRound },
+      { id: 'comunidade', titulo: 'Quem fez o Rito', icone: Users },
       { id: 'revisar', titulo: 'Revisar', icone: Check },
     ];
-    return todos;
+    return CONTRIBUIDORES.length ? todos : todos.filter((p) => p.id !== 'comunidade');
   }, []);
   const [i, setI] = useState(0);
   const passo = passos[i].id;
@@ -95,6 +103,9 @@ function PrimeiraConta({ onAutenticado }: Props) {
   const [codigo, setCodigo] = useState('');
   const exigeCodigo = import.meta.env.BASE_URL === '/admin/';
   const [senha2, setSenha2] = useState('');
+  const [seguidos, setSeguidos] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(SEGUIDOS) || '[]'); } catch { return []; }
+  });
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -108,8 +119,16 @@ function PrimeiraConta({ onAutenticado }: Props) {
     escritorio: escritorio.trim().length >= 2,
     voce: nome.trim().length >= 2,
     acesso: (!exigeCodigo || /^[a-f0-9]{32}$/.test(codigo.trim())) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && !problemaSenha && senha === senha2,
+    comunidade: true,
     revisar: true,
   };
+
+  function seguir(x: string) {
+    window.open(linkSeguir(x), '_blank', 'noopener,noreferrer');
+    const novo = [...new Set([...seguidos, x.toLowerCase()])];
+    setSeguidos(novo);
+    localStorage.setItem(SEGUIDOS, JSON.stringify(novo));
+  }
 
   async function avancar(e: FormEvent) {
     e.preventDefault();
@@ -119,6 +138,7 @@ function PrimeiraConta({ onAutenticado }: Props) {
     setCarregando(true);
     try {
       const sessao = await authApi.cadastro({ setup_token: codigo.trim() || undefined, escritorio: escritorio.trim(), nome: nome.trim(), email: email.trim(), senha, oab: oab.trim() || undefined });
+      localStorage.removeItem(SEGUIDOS);
       onAutenticado(sessao);
     } catch (err) {
       setErro(err instanceof ErroApi ? err.message : 'Não deu para criar a conta. Tente de novo.');
@@ -199,6 +219,31 @@ function PrimeiraConta({ onAutenticado }: Props) {
           </>
         )}
 
+        {passo === 'comunidade' && (
+          <>
+            <h2>Quem fez o Rito</h2>
+            <p className="k-auth-texto-p">O Rito nasceu de um desafio no X e foi construído por essa turma. Você pode conhecer os colaboradores no X ou continuar direto para a revisão.</p>
+            <div className="k-auth-pessoas">
+              {CONTRIBUIDORES.map((c) => {
+                const ok = seguidos.includes(c.x.toLowerCase());
+                return (
+                  <div key={c.x} className="k-auth-pessoa" data-ok={ok || undefined}>
+                    <span className="k-auth-avatar">{(c.nome || c.x).replace(/^_+/, '').slice(0, 2).toUpperCase()}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="k-auth-pessoa-nome">{c.nome || `@${c.x}`}</div>
+                      <div className="k-auth-pessoa-sub">{c.nome ? `@${c.x}` : 'no X'}{c.papel ? ` · ${c.papel}` : ''}</div>
+                    </div>
+                    <button type="button" className={`k-botao ${ok ? '' : 'k-botao-escuro'}`} onClick={() => seguir(c.x)}>
+                      {ok ? <><Check className="w-4 h-4" />Perfil visitado</> : <>Ver no X<ExternalLink className="w-3.5 h-3.5" /></>}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="k-auth-contagem">{CONTRIBUIDORES.filter((c) => seguidos.includes(c.x.toLowerCase())).length} de {CONTRIBUIDORES.length}</div>
+          </>
+        )}
+
         {passo === 'revisar' && (
           <>
             <h2>Tudo certo?</h2>
@@ -233,10 +278,10 @@ function Lateral({ children }: { children: ReactNode }) {
   return (
     <section className="k-auth-texto">
       <div className="k-auth-marca">
-        <Simbolo className="w-10 h-11" /><NomeProduto />
+        <img src="/favicon.svg" alt="" className="w-10 h-10 rounded-xl" />
+        <span>Rito</span>
       </div>
       {children}
-      <Assinatura />
     </section>
   );
 }

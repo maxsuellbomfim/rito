@@ -1041,7 +1041,7 @@ export function PaginaAtendimentoWhatsapp({
                             >
                               {ehIa ? (
                                 <>
-                                  <Bot className="w-3 h-3" /> Assistente PautaPro ({m.autor})
+                                  <Bot className="w-3 h-3" /> Assistente Rito ({m.autor})
                                 </>
                               ) : (
                                 <>
@@ -1400,7 +1400,7 @@ export function PaginaAtendimentoWhatsapp({
                 <div className="rounded-2xl bg-[#f6f5f2] p-4 space-y-2.5">
                   <div className="text-[11px] font-semibold text-[#1c2026] flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#e07a5f]" />
-                    Caminho da mensagem no PautaPro
+                    Caminho da mensagem no Rito
                   </div>
                   <div className="space-y-1.5">
                     {simPassos.map((p, idx) => (

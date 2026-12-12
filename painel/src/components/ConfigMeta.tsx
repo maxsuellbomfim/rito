@@ -149,7 +149,7 @@ export function ConfigMeta({ sessao }: { sessao: SessaoRito }) {
             </>
           ) : (
             <p className="max-w-2xl text-xs text-[#8a5a00]">
-              Este servidor não tem endereço público configurado, então a Meta não consegue avisar o PautaPro. O Lead Ads funciona pelo botão
+              Este servidor não tem endereço público (RITO_URL_PUBLICA), então a Meta não consegue avisar o Rito. O Lead Ads funciona pelo botão
               "Buscar leads agora"; o Direct do Instagram precisa do endereço público com HTTPS.
             </p>
           )}
@@ -168,7 +168,7 @@ export function ConfigMeta({ sessao }: { sessao: SessaoRito }) {
               descricao="Só confirma que o contato chegou e que a equipe vai responder (sem promessa nem preço, Provimento 205/2021)." />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" disabled={!!ocupado} onClick={() => void acao('leads', metaApi.buscarLeads, 'Falha ao buscar os leads.').then((r) => r && setAviso(`${r.novos} lead(s) novo(s) em ${r.formularios} formulário(s)${r.ja_tinha ? ` · ${r.ja_tinha} já estavam no PautaPro` : ''}.`))} className={SECUNDARIO}>
+            <button type="button" disabled={!!ocupado} onClick={() => void acao('leads', metaApi.buscarLeads, 'Falha ao buscar os leads.').then((r) => r && setAviso(`${r.novos} lead(s) novo(s) em ${r.formularios} formulário(s)${r.ja_tinha ? ` · ${r.ja_tinha} já estavam no Rito` : ''}.`))} className={SECUNDARIO}>
               {ocupado === 'leads' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />} Buscar leads agora
             </button>
             {cfg.leads_buscados_em && <span className="text-[11px] text-neutral-500">Última busca: {new Date(cfg.leads_buscados_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</span>}

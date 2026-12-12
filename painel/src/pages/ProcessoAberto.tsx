@@ -407,7 +407,7 @@ export function ProcessoAberto({ id, sessao, clientes, onVoltar, onArquivado, on
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-base font-semibold text-[#1c2026]">{an.resumo.fonte === 'ia' ? <Bot className="h-4 w-4 text-neutral-500" /> : <Sparkles className="h-4 w-4 text-neutral-500" />} Análise</h2>
               <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${an.resumo.fonte === 'ia' ? 'bg-[var(--r-sup-3)] text-[var(--r-tinta)]' : 'bg-[#f3f1ec] text-neutral-600'}`}>
-                {an.resumo.fonte === 'ia' ? `IA${an.resumo.provedor ? ` · ${an.resumo.provedor}` : ''}` : 'Regras do PautaPro'}
+                {an.resumo.fonte === 'ia' ? `IA${an.resumo.provedor ? ` · ${an.resumo.provedor}` : ''}` : 'Regras do Rito'}
               </span>
             </div>
             <p className="whitespace-pre-line text-[13px] leading-relaxed text-neutral-700">{an.resumo.texto}</p>
