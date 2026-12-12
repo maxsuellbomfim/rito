@@ -530,6 +530,7 @@ export const authApi = {
     // a equipe escolhida é de quem estava logado neste navegador: outra pessoa (ou outro escritório) começa em "todas"
     api<SessaoRito>('/api/auth/entrar', { method: 'POST', body: { email, senha } }).then((s) => { esquecerEquipe(); return s; }),
   cadastro: (dados: {
+    setup_token?: string;
     escritorio: string;
     nome: string;
     email: string;

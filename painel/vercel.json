@@ -1,0 +1,66 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "regions": [
+    "gru1"
+  ],
+  "installCommand": "npm ci --ignore-scripts && node scripts/preparar-api.mjs && npm ci --prefix servidor --omit=dev --ignore-scripts",
+  "buildCommand": "npm run build && node scripts/organizar-dist.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/rito.js": {
+      "maxDuration": 300,
+      "includeFiles": "servidor/{coletor,src}/**"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin/api/:rota*",
+      "destination": "/api/rito?__rota=:rota*"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/landing",
+      "destination": "/admin/landing/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/admin",
+      "permanent": false
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/rito",
+      "schedule": "*/15 * * * *"
+    }
+  ]
+}

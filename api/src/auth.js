@@ -109,7 +109,7 @@ function lerCookie(req, nome) {
   }
   return null;
 }
-const cookieSessao = (valor, maxAge, req) => `${COOKIE}=${valor}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${cookieSeguro(req) ? '; Secure' : ''}`;
+const cookieSessao = (valor, maxAge, req) => `${COOKIE}=${valor}; Path=${process.env.VERCEL === '1' ? '/admin' : '/'}; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${cookieSeguro(req) ? '; Secure' : ''}`;
 
 async function criarSessao(res, usuarioId, req) {
   const token = crypto.randomBytes(32).toString('base64url');
@@ -194,6 +194,13 @@ export async function rotasAuth(req, res, caminho, corpo) {
   if (caminho === '/api/auth/cadastro' && req.method === 'POST') {
     if (!(await cadastroLiberado())) falha(403, 'O cadastro de novos escritórios está fechado nesta instalação.');
     if (excedeu(`cadastro:${ipDe(req)}`, 5, 60)) falha(429, 'Muitos cadastros deste endereço. Tente mais tarde.');
+    if (process.env.VERCEL === '1') {
+      const codigo = typeof corpo.setup_token === 'string' ? corpo.setup_token.trim() : '';
+      if (!/^[a-f0-9]{32}$/.test(codigo) ||
+          !(await banco().query('SELECT 1 FROM rito.ativacao WHERE codigo = $1', [codigo])).rowCount) {
+        falha(403, 'O código de instalação é obrigatório. Confira o código no painel do Supabase.');
+      }
+    }
     verificarSetupTokenCadastro(req, corpo);
     const escritorio = texto(corpo.escritorio, { campo: 'o nome do escritório', max: 120, obrigatorio: true });
     const nome = texto(corpo.nome, { campo: 'seu nome', max: 120, obrigatorio: true });

@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { linha, linhas } from './db.js';
+import { linha, linhas, transacao } from './db.js';
 import { booleano, falha, inteiro, texto } from './http.js';
 import { ehJuridico } from './auth.js';
 import { registrarAuditoria } from './auditoria.js';
@@ -97,17 +97,21 @@ export async function rotasDocumentos(req, caminho, corpo, u, params) {
     const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
 
     const dirConta = path.join(pastaDocs(), `conta-${u.conta_id}`);
-    await fs.mkdir(dirConta, { recursive: true });
+    const noBanco = process.env.VERCEL === '1';
+    if (!noBanco) await fs.mkdir(dirConta, { recursive: true });
     const nomeFisico = `${crypto.randomUUID()}.bin`;
     const caminhoRel = path.join(`conta-${u.conta_id}`, nomeFisico);
-    await fs.writeFile(path.join(pastaDocs(), caminhoRel), buf, { mode: 0o600 });
+    if (!noBanco) await fs.writeFile(path.join(pastaDocs(), caminhoRel), buf, { mode: 0o600 });
 
-    const salvo = await linha(
+    const salvo = await transacao(async () => {
+      if (noBanco) await linha('INSERT INTO arquivos_privados(caminho,conteudo) VALUES ($1,$2)', [caminhoRel,buf]);
+      return linha(
       `INSERT INTO documentos_arquivos (cliente_id, processo_id, documento_pai_id, titulo, nome_arquivo, mime, tamanho_bytes, sha256, caminho_disco, assinado, observacoes, criado_por)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        RETURNING id, cliente_id, processo_id, documento_pai_id, titulo, nome_arquivo, mime, tamanho_bytes, sha256, assinado, observacoes, criado_em`,
       [clienteId, processoId, paiId, titulo, nomeArquivo, mimeReal, buf.length, sha256, caminhoRel, assinado, observacoes, u.id],
-    );
+      );
+    });
     await registrarAuditoria({
       usuario: u,
       acao: paiId ? 'documento.adendo' : 'documento.upload',
@@ -128,7 +132,11 @@ export async function rotasDocumentos(req, caminho, corpo, u, params) {
     const absoluto = path.resolve(raiz, doc.caminho_disco);
     if (!absoluto.startsWith(raiz + path.sep)) falha(403, 'Caminho de arquivo inválido.');
     let buf;
-    try {
+    if (process.env.VERCEL === '1') {
+      buf = (await linha('SELECT conteudo FROM arquivos_privados WHERE caminho = $1', [doc.caminho_disco]))?.conteudo;
+      if (!buf) falha(404, 'Documento não localizado.');
+      if (crypto.createHash('sha256').update(buf).digest('hex') !== doc.sha256) falha(500, 'O documento não passou na verificação de integridade.');
+    } else try {
       buf = await fs.readFile(absoluto);
     } catch {
       falha(404, 'Arquivo não encontrado no armazenamento privado.');

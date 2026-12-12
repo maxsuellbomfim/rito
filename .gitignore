@@ -48,3 +48,6 @@ api/dados/
 backups/
 *.ritobkp
 *.ritobkp.*.parcial
+
+# Código preparado apenas no build da Vercel
+/painel/servidor/

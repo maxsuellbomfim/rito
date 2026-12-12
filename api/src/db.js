@@ -31,7 +31,7 @@ export function abrirBanco(url = process.env.DATABASE_URL) {
     max: Number(process.env.PG_MAX_CONEXOES) || 10,
     // statement_timeout: uma consulta presa não segura a conexão (o pool é pequeno e comConta a usa a requisição
     // inteira). idle_in_transaction: transação esquecida aberta é derrubada. 0 desliga (PG_TEMPO_CONSULTA_MS=0).
-    options: `-c timezone=${FUSO} -c statement_timeout=${TEMPO_CONSULTA_MS} -c idle_in_transaction_session_timeout=${TEMPO_CONSULTA_MS * 2}`,
+    options: process.env.VERCEL === '1' ? undefined : `-c timezone=${FUSO} -c statement_timeout=${TEMPO_CONSULTA_MS} -c idle_in_transaction_session_timeout=${TEMPO_CONSULTA_MS * 2}`,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
   });
@@ -45,6 +45,12 @@ export function abrirBanco(url = process.env.DATABASE_URL) {
 const PAPEL = process.env.DB_PAPEL || '';
 async function conectar() {
   const c = await (pool || abrirBanco()).connect();
+  if (process.env.VERCEL === '1' && !c.ritoPreparado) {
+    try {
+      await c.query("SET search_path TO rito, pg_catalog; SET TIME ZONE 'America/Sao_Paulo'; SET statement_timeout = '30s'; SET idle_in_transaction_session_timeout = '60s'");
+      c.ritoPreparado = true;
+    } catch (e) { c.release(e); throw e; }
+  }
   if (PAPEL && !c.papelAplicado) {
     try { await c.query(`SET ROLE ${PAPEL}`); c.papelAplicado = true; } catch (e) { c.release(e); throw e; }
   }
@@ -65,7 +71,7 @@ export const bancoAberto = () => pool !== null;
 // todo o isolamento entre escritórios some sem aviso. Chamada na subida (server.js), depois das migrações.
 export async function conferirPapelDaAplicacao() {
   const { rows: [r] } = await fachada.query(`SELECT current_user AS nome, r.rolsuper OR r.rolbypassrls AS ignora_rls,
-    EXISTS (SELECT 1 FROM pg_tables t WHERE t.schemaname = 'public' AND t.tablename = 'processos' AND t.tableowner = current_user) AS dono
+    EXISTS (SELECT 1 FROM pg_tables t WHERE t.schemaname = current_schema() AND t.tablename = 'processos' AND t.tableowner = current_user) AS dono
     FROM pg_roles r WHERE r.rolname = current_user`);
   if (r?.ignora_rls || r?.dono) {
     const msg = `O papel da aplicação (${r.nome}) passa por cima da RLS (${r.ignora_rls ? 'superusuário/BYPASSRLS' : 'dono das tabelas'}): o isolamento entre escritórios não valeria. Defina DB_PAPEL (ex.: rito_app) ou conecte com um usuário sem esses poderes.`;

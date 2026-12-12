@@ -170,6 +170,10 @@ export async function rotasLgpd(req, caminho, corpo, u) {
     // arquivo da mídia é por conteúdo (sha256): só apaga do disco se nenhuma outra conversa do escritório usa o mesmo
     for (const c of new Set(midias)) {
       if (await linha('SELECT 1 FROM wa_midias WHERE caminho = $1 LIMIT 1', [c])) continue;
+      if (process.env.VERCEL === '1') {
+        await query('DELETE FROM arquivos_privados WHERE caminho = $1', [c]);
+        continue;
+      }
       try { await fs.unlink(caminhoArquivo(c)); } catch (e) { if (e.code !== 'ENOENT') console.error('[lgpd] mídia não apagada:', e.message); }
     }
     return [200, {

@@ -8,6 +8,7 @@
 //   documento PDF, DOCX, XLSX, PPTX, TXT, CSV            até 16 MB
 // Nada de HTML, SVG ou executável: o arquivo é servido de volta só para a equipe logada, com nosniff.
 import crypto from 'node:crypto';
+import { linha } from './db.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +66,10 @@ export function nomeSeguro(nome, ext) {
 export async function gravarArquivo(contaId, buf, ext) {
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
   const rel = path.join(`conta-${Number(contaId)}`, `${sha256}.${ext}`);
+  if (process.env.VERCEL === '1') {
+    await linha('INSERT INTO arquivos_privados(conta_id,caminho,conteudo) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [contaId,rel,buf]);
+    return { sha256, caminho: rel };
+  }
   await fs.mkdir(path.join(pastaMidia(), `conta-${Number(contaId)}`), { recursive: true, mode: 0o700 });
   await fs.writeFile(path.join(pastaMidia(), rel), buf, { mode: 0o600 });
   return { sha256, caminho: rel };
@@ -77,6 +82,11 @@ export function caminhoArquivo(caminho) {
   return alvo;
 }
 export async function lerArquivo(caminho) {
+  if (process.env.VERCEL === '1') {
+    const row = await linha('SELECT conteudo FROM arquivos_privados WHERE caminho = $1', [caminho]);
+    if (!row) throw new Error('Mídia ausente.');
+    return row.conteudo;
+  }
   return fs.readFile(caminhoArquivo(caminho));
 }
 

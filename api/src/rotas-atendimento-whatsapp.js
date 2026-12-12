@@ -9,7 +9,7 @@ import { falha, texto, inteiro, opcao, booleano } from './http.js';
 import { ehJuridico, exigirDono, exigirAdvogado } from './auth.js';
 import * as wa from './whatsapp.js';
 import { receber, garantirSetoresPadrao, chaveTelefone, respostaMidiaDaEquipe, apresentarMensagem, ultimaMensagemVisivel } from './atendimento.js';
-import { prepararMidia, caminhoArquivo } from './wa-midia.js';
+import { prepararMidia, caminhoArquivo, lerArquivo } from './wa-midia.js';
 import { registrarAuditoria } from './auditoria.js';
 
 const RESPOSTAS_PADRAO = [
@@ -399,6 +399,10 @@ export async function rotasAtendimentoWhatsapp(req, caminho, corpo, u) {
     const md = await linha('SELECT * FROM wa_midias WHERE id = $1', [Number(r[1])]);
     if (!md) falha(404, 'Arquivo não encontrado.');
     // o servidor manda o arquivo em partes (Range) depois de soltar a conexão do banco (server.js, __arquivo)
+    if (process.env.VERCEL === '1') {
+      const buf = await lerArquivo(md.caminho);
+      return [200, { __binario: buf, contentType: md.mime, filename: md.nome, inline: md.tipo !== 'documento' }];
+    }
     let arquivo;
     try { arquivo = caminhoArquivo(md.caminho); } catch { falha(410, 'O arquivo não está mais no servidor.'); }
     return [200, { __arquivo: arquivo, contentType: md.mime, filename: md.nome, inline: md.tipo !== 'documento' }];

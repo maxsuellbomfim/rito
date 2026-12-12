@@ -40,7 +40,18 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_TARGET || 'http://127.0.0.1:3000';
 
   return {
-    plugins: [react(), tailwindcss(), landingNoDesenvolvimento()],
+    base: process.env.VERCEL === '1' ? '/admin/' : '/',
+    plugins: [
+      {
+        name: 'rito-caminhos-admin',
+        enforce: 'pre',
+        transform(code, id) {
+          if (process.env.VERCEL !== '1' || !id.includes('/src/') || !/\.tsx?$/.test(id)) return;
+          return code.replace(/(["'`])\/(api\/|landing\/|entrada-colunas\.webp|favicon\.svg)/g, '$1/admin/$2');
+        },
+      },
+      react(), tailwindcss(), landingNoDesenvolvimento(),
+    ],
     server: {
       host: '127.0.0.1',
       port: 5173,

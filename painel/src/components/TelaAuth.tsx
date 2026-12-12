@@ -100,6 +100,8 @@ function PrimeiraConta({ onAutenticado }: Props) {
   const [oab, setOab] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const exigeCodigo = import.meta.env.BASE_URL === '/admin/';
   const [senha2, setSenha2] = useState('');
   const [seguidos, setSeguidos] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(SEGUIDOS) || '[]'); } catch { return []; }
@@ -116,7 +118,7 @@ function PrimeiraConta({ onAutenticado }: Props) {
   const pode: Record<Passo, boolean> = {
     escritorio: escritorio.trim().length >= 2,
     voce: nome.trim().length >= 2,
-    acesso: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && !problemaSenha && senha === senha2,
+    acesso: (!exigeCodigo || /^[a-f0-9]{32}$/.test(codigo.trim())) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && !problemaSenha && senha === senha2,
     comunidade: CONTRIBUIDORES.every((c) => seguidos.includes(c.x.toLowerCase())),
     revisar: true,
   };
@@ -135,7 +137,7 @@ function PrimeiraConta({ onAutenticado }: Props) {
     if (passo !== 'revisar') { setI(i + 1); return; }
     setCarregando(true);
     try {
-      const sessao = await authApi.cadastro({ escritorio: escritorio.trim(), nome: nome.trim(), email: email.trim(), senha, oab: oab.trim() || undefined });
+      const sessao = await authApi.cadastro({ setup_token: codigo.trim() || undefined, escritorio: escritorio.trim(), nome: nome.trim(), email: email.trim(), senha, oab: oab.trim() || undefined });
       localStorage.removeItem(SEGUIDOS);
       onAutenticado(sessao);
     } catch (err) {
@@ -192,6 +194,11 @@ function PrimeiraConta({ onAutenticado }: Props) {
         {passo === 'acesso' && (
           <>
             <h2>Seu acesso</h2>
+                {exigeCodigo && <label className="k-campo">
+                  <span>Código de instalação</span>
+                  <input className="k-input" type="password" required autoComplete="off" maxLength={64}
+                    placeholder="Código do Supabase" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+                </label>}
             <label className="k-campo">
               <span>E-mail</span>
               <input className="k-input" type="email" required autoFocus autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
