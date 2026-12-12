@@ -68,12 +68,31 @@ async function sha256De(arquivo) {
   return hash.digest('hex');
 }
 
+async function usaEsquemaRito(pg) {
+  const modo = (await sql(pg, "SELECT to_regclass('rito.documentos_arquivos') IS NOT NULL OR to_regclass('rito.arquivos_privados') IS NOT NULL")).trim();
+  if (!['t', 'f'].includes(modo)) throw new Error('Não foi possível identificar o esquema de backup.');
+  if (modo === 'f' && pg.RITO_BACKUP_SCHEMA === 'rito') throw new Error('Esquema rito ausente. Confira o banco selecionado.');
+  return modo === 't';
+}
+
 // Confere se cada documento registrado no banco tem o arquivo, com o mesmo conteúdo.
 async function conferirDocumentos(env, pasta) {
   const existe = (await sql(env, "SELECT to_regclass('public.documentos_arquivos') IS NOT NULL")).trim() === 't';
-  if (!existe) return { total: 0, problemas: [] };
+
   // row_security=off: em vez de esconder linhas, o banco dá erro se este usuário não puder ver todas
   const pgOptions = [env.PGOPTIONS, '-c row_security=off'].filter(Boolean).join(' ');
+  if (await usaEsquemaRito(env)) {
+    if (existe) throw new Error('Há duas instalações do Rito no banco. Separe as cópias antes de prosseguir.');
+    const resultado = await sql({ ...env, PGOPTIONS: pgOptions }, `SELECT count(*), count(*) FILTER (WHERE a.conteudo IS NULL OR
+      encode(sha256(a.conteudo),'hex') IS DISTINCT FROM d.sha256)
+    FROM rito.documentos_arquivos d LEFT JOIN rito.arquivos_privados a
+    ON a.caminho=d.caminho_disco AND a.conta_id=d.conta_id`);
+    if (!/^\d+\t\d+$/.test(resultado.trim())) throw new Error('Falha ao conferir documentos privados.');
+    const [total, falhas] = resultado.trim().split('\t').map(Number);
+    if (falhas) throw new Error(`Falha de integridade em ${falhas} documento(s) no esquema rito.`);
+    return { total, problemas: [] };
+  }
+  if (!existe) return { total: 0, problemas: [] };
   const saida = await sql({ ...env, PGOPTIONS: pgOptions }, 'SELECT id, sha256, caminho_disco FROM documentos_arquivos ORDER BY id');
   const registros = saida.split('\n').filter(Boolean).map((l) => l.split('\t'));
   const problemas = [];
@@ -176,9 +195,11 @@ export async function criarBackup({ url, destino, senha, documentos = pastaDocum
     const copiaDocs = path.join(conteudo, 'documentos');
     await fsp.mkdir(copiaDocs, { recursive: true });
     // primeiro o banco, depois os arquivos: um envio feito no meio do backup só sobra, nunca falta
-    await rodar('pg_dump', ['--format=custom', '--no-owner', '--file', path.join(conteudo, 'banco.dump')], pg);
+    const privado = await usaEsquemaRito(pg);
+    const esquema = privado ? ['--schema=rito', '--strict-names'] : [];
+    await rodar('pg_dump', [...esquema, '--format=custom', '--no-owner', '--file', path.join(conteudo, 'banco.dump')], pg);
     // realpath: a própria DOCS_PASTA pode ser um atalho para outro disco
-    if (fs.existsSync(documentos)) await fsp.cp(await fsp.realpath(documentos), copiaDocs, { recursive: true });
+    if (!privado && fs.existsSync(documentos)) await fsp.cp(await fsp.realpath(documentos), copiaDocs, { recursive: true });
     await protegerArvore(copiaDocs);
     const conferencia = await conferirDocumentos(pg, copiaDocs);
     const pacote = path.join(tmp, 'pacote.tar');
