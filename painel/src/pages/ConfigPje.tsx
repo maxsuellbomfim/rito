@@ -1,6 +1,6 @@
 // Configurações > Tribunais (PJe): o advogado envia aqui o certificado A1 (.pfx) e/ou a senha do PJe de cada tribunal
-// e roda o teste e a coleta direto no servidor, sem instalar o Rito Coletor. Token A3 (USB ou cartão) não tem como sair
-// do computador: para ele continua valendo o Rito Coletor.
+// e roda o teste e a coleta direto no servidor, sem instalar o sistema Coletor. Token A3 (USB ou cartão) não tem como sair
+// do computador: para ele continua valendo o sistema Coletor.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AlertTriangle, CheckCircle2, FileKey2, Loader2, Play, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
 import { ErroApi, type SessaoRito } from '../lib/api';
@@ -131,7 +131,7 @@ export function ConfigPje({ sessao }: { sessao: SessaoRito }) {
   }
 
   async function remover(c: CredencialPje) {
-    if (!window.confirm(`Apagar o acesso ao PJe do ${c.tribunal.toUpperCase()}? Senha e certificado guardados somem do Rito.`)) return;
+    if (!window.confirm(`Apagar o acesso ao PJe do ${c.tribunal.toUpperCase()}? Senha e certificado guardados somem do sistema.`)) return;
     try {
       await pjeApi.remover(c.id);
       setCredenciais((l) => l.filter((x) => x.id !== c.id));
@@ -148,7 +148,7 @@ export function ConfigPje({ sessao }: { sessao: SessaoRito }) {
           <div>
             <h2 className="text-base font-semibold text-[#1c2026]">Acesso ao PJe pelo site</h2>
             <p className="text-xs text-neutral-500 mt-0.5 max-w-2xl">
-              Envie o certificado A1 (.pfx) e/ou a senha do PJe de cada tribunal: o Rito consulta pelo MNI direto do servidor, sem
+              Envie o certificado A1 (.pfx) e/ou a senha do PJe de cada tribunal: o sistema consulta pelo MNI direto do servidor, sem
               instalar nada. Senha e certificado ficam cifrados, só você usa, e nunca voltam para a tela.
             </p>
           </div>
@@ -335,7 +335,7 @@ function FormCredencial({
           <input
             value={endpoint}
             onChange={(e) => setEndpoint(e.target.value)}
-            placeholder="https://pje.tribunal.jus.br/pje (o Rito completa o endereço do MNI)"
+            placeholder="https://pje.tribunal.jus.br/pje (o sistema completa o endereço do MNI)"
             className={CLASSE_INPUT}
             required
           />

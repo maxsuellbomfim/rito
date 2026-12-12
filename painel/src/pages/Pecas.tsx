@@ -1,6 +1,6 @@
 /**
  * PEÇAS — lista e editor (folha A4 no padrão ABNT) com campos a preencher, legislação (Jurídico Open), conferência das
- * citações, versões, formatação do escritório e modelos. Tudo pela API do Rito (/api/pecas e /api/legislacao).
+ * citações, versões, formatação do escritório e modelos. Tudo pela API do sistema (/api/pecas e /api/legislacao).
  * O texto vai e volta como documento JSON (blocos e trechos), nunca HTML; o texto das leis entra na folha como texto.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -777,7 +777,7 @@ function Editor(props: {
               )}
               {aba === 'versoes' && (
                 <div>
-                  <p className="mb-2 text-xs text-neutral-500">O Rito guarda uma versão a cada 5 minutos de edição e sempre que outra pessoa edita.</p>
+                  <p className="mb-2 text-xs text-neutral-500">O sistema guarda uma versão a cada 5 minutos de edição e sempre que outra pessoa edita.</p>
                   {!versoes?.length ? <p className="text-xs text-neutral-500">Ainda não há versões anteriores.</p> : versoes.map((v) => (
                     <div key={v.versao} className="flex items-center justify-between gap-2 border-t border-black/[0.06] py-2">
                       <span className="text-xs"><b>v{v.versao}</b> <span className="text-neutral-500">{quando(v.criado_em)}{v.autor ? ` · ${v.autor}` : ''}</span></span>
@@ -1234,7 +1234,7 @@ function NovaPeca({ onFechar, onCriada, onSubirModelo }: { onFechar: () => void;
           <h3 className="text-lg font-semibold text-[#1c2026]">Nova peça</h3>
           <button type="button" onClick={onFechar} aria-label="Fechar" className="p-1.5 rounded-full hover:bg-neutral-100 cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
-        <p className="text-xs text-neutral-500">Escolha um modelo. Com o processo, o Rito já preenche vara, número, cliente e a data. <button type="button" onClick={onSubirModelo} className="font-medium text-[#1c2026] hover:underline cursor-pointer">Subir um modelo do escritório (.docx)</button></p>
+        <p className="text-xs text-neutral-500">Escolha um modelo. Com o processo, o sistema já preenche vara, número, cliente e a data. <button type="button" onClick={onSubirModelo} className="font-medium text-[#1c2026] hover:underline cursor-pointer">Subir um modelo do escritório (.docx)</button></p>
         <div className="grid max-h-64 gap-2 overflow-y-auto pr-1">
           {todos.map((m) => (
             <button key={String(m.id)} type="button" onClick={() => setModelo(m.id)}

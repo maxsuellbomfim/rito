@@ -689,7 +689,7 @@ function ModalPrazo({
             <span>{erroLocal}</span>
           </div>
         )}
-        <p className="text-[11px] text-neutral-500">Vencimento estimado pelo calendário do Rito: confira no tribunal.</p>
+        <p className="text-[11px] text-neutral-500">Vencimento estimado pelo calendário do sistema: confira no tribunal.</p>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={aoFechar} className={botaoSecundario}>
             Cancelar

@@ -70,8 +70,7 @@ export type SecaoDestino =
   | 'financeiro'
   | 'relatorios'
   | 'cargos'
-  | 'chat'
-  | 'pedagio';
+  | 'chat';
 
 interface Props {
   sessao: SessaoRito;

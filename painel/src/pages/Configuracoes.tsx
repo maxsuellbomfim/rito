@@ -251,7 +251,7 @@ export function PaginaConfiguracoes({
       ...(ehDono ? [{ id: 'site' as Aba, rotulo: 'Site do escritório', icone: <Globe className="w-4 h-4" />, ajuda: 'Textos, fotos e contatos da página do escritório.' }] : []),
     ] },
     { titulo: 'Integrações', itens: [
-      { id: 'tokens' as Aba, rotulo: 'Tokens de API', icone: <KeyRound className="w-4 h-4" />, ajuda: 'Chaves para outros sistemas lerem e escreverem no Rito.' },
+      { id: 'tokens' as Aba, rotulo: 'Tokens de API', icone: <KeyRound className="w-4 h-4" />, ajuda: 'Chaves para outros sistemas lerem e escreverem no sistema.' },
       ...(ehDono ? [
         { id: 'webhooks' as Aba, rotulo: 'Webhooks', icone: <IconeWebhook className="w-4 h-4" />, ajuda: 'Avisos automáticos para outros sistemas quando algo acontece.' },
         { id: 'integracoes' as Aba, rotulo: 'Integrações', icone: <Plug className="w-4 h-4" />, ajuda: 'Serviços conectados ao escritório.' },
@@ -589,7 +589,7 @@ function AbaRadar({ podeEditar }: { podeEditar: boolean }) {
             <button
               type="button"
               disabled={salvando}
-              onClick={() => void salvar(padrao, feriados, 'Limites voltaram ao padrão do Rito.')}
+              onClick={() => void salvar(padrao, feriados, 'Limites voltaram ao padrão do sistema.')}
               className={CLASSE_SECUNDARIO}
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -734,7 +734,7 @@ function AbaTokens() {
 
       <Cartao
         titulo="Tokens de API pessoais"
-        descricao="Para outro sistema acessar o Rito em seu nome (servidor a servidor, Authorization: Bearer ritopat_...). O token age com o seu papel e os seus processos. Leitura só consulta; escrita também altera. Até 10 ativos."
+        descricao="Para outro sistema acessar o sistema em seu nome (servidor a servidor, Authorization: Bearer seguido do token). O token age com o seu papel e os seus processos. Leitura só consulta; escrita também altera. Até 10 ativos."
         acao={
           <button type="button" onClick={() => setModal(true)} className={CLASSE_PRIMARIO}>
             <Plus className="w-3.5 h-3.5" />
@@ -944,7 +944,7 @@ function AbaWebhooks() {
       const r = await webhooksApi.testar(w.id);
       const e = r.entrega;
       if (e.situacao === 'entregue') setOk(`Teste entregue (HTTP ${e.resposta_status}).`);
-      else setErro(`O teste não foi entregue: ${e.erro || `HTTP ${e.resposta_status}`}. O Rito tenta de novo em 1 min, 5 min, 30 min, 2 h e 12 h.`);
+      else setErro(`O teste não foi entregue: ${e.erro || `HTTP ${e.resposta_status}`}. O sistema tenta de novo em 1 min, 5 min, 30 min, 2 h e 12 h.`);
       await carregar();
       if (aberto === w.id) setEntregas((await webhooksApi.entregas(w.id)).entregas);
     } catch (err) {
@@ -978,7 +978,7 @@ function AbaWebhooks() {
 
       <Cartao
         titulo="Webhooks"
-        descricao="O Rito avisa outro sistema (https) quando algo acontece. Cada aviso vai assinado no cabeçalho X-Rito-Assinatura com o segredo do webhook e leva só identificadores, nunca o texto das publicações. Até 10 por escritório."
+        descricao="O sistema avisa outro sistema (https) quando algo acontece. Cada aviso vai assinado com o segredo do webhook no cabeçalho da requisição e leva só identificadores, nunca o texto das publicações. Até 10 por escritório."
         acao={
           <button type="button" onClick={() => abrirForm('novo')} disabled={!eventos.length} className={CLASSE_PRIMARIO}>
             <Plus className="w-3.5 h-3.5" />
@@ -1100,7 +1100,7 @@ function AbaWebhooks() {
                 value={url}
                 maxLength={500}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://seu-sistema.exemplo/rito"
+                placeholder="https://seu-sistema.exemplo/eventos"
                 className={CLASSE_INPUT}
               />
               <p className="mt-1 text-[11px] text-neutral-500">Só https, sem usuário e senha na URL e nunca endereço interno.</p>
@@ -1212,7 +1212,7 @@ function AbaIntegracoes() {
 
       <Cartao
         titulo="Chaves de integração do painel"
-        descricao="Ligam o painel do escritório (WhatsApp conectado no WAHA) ao Rito. Cole a chave no painel; ele chama o Rito com Authorization: Bearer, servidor a servidor. A chave só acessa as rotas de integração do WhatsApp deste escritório. Até 5 ativas."
+        descricao="Ligam o painel do escritório (WhatsApp conectado no WAHA) ao sistema. Cole a chave no painel; ele chama o sistema com Authorization: Bearer, servidor a servidor. A chave só acessa as rotas de integração do WhatsApp deste escritório. Até 5 ativas."
         acao={
           <button type="button" onClick={() => setModal(true)} className={CLASSE_PRIMARIO}>
             <Plus className="w-3.5 h-3.5" />
@@ -1277,7 +1277,7 @@ function AbaIntegracoes() {
       {revogar && (
         <Confirmacao
           titulo="Revogar chave?"
-          texto={`A chave "${revogar.nome}" (${revogar.chave}) para de funcionar na hora: o painel que usa ela deixa de falar com o Rito (o WhatsApp para de responder pelo Rito). Não dá para desfazer.`}
+          texto={`A chave "${revogar.nome}" (${revogar.chave}) para de funcionar na hora: o painel que usa ela deixa de falar com o sistema (o WhatsApp para de responder pelo sistema). Não dá para desfazer.`}
           rotulo="Revogar"
           aoCancelar={() => setRevogar(null)}
           aoConfirmar={async () => {

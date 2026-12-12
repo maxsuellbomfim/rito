@@ -35,7 +35,6 @@ import {
   UserPlus,
   BadgeCheck,
   MessagesSquare,
-  HeartHandshake,
 } from 'lucide-react';
 import { authApi, radarApi, type Notificacao, type SessaoRito } from './lib/api';
 import { atendimentoWhatsappApi } from './lib/api-atendimento';
@@ -68,9 +67,7 @@ import { PaginaFinanceiro, type AcaoFin, type FiltroFin } from './pages/Financei
 import { PaginaRelatorios } from './pages/Relatorios';
 import { BuscaGlobal, type EscolhaBusca } from './components/BuscaGlobal';
 import { PaginaChatEquipe } from './pages/ChatEquipe';
-import { PaginaPedagio } from './pages/Pedagio';
-import { MarcaRito } from './components/MarcaRito';
-import { CONTRIBUIDORES } from './lib/pedagio';
+import { Monograma, NomeEscritorio } from './components/Identidade';
 import { marcarNotificacoes, notificacaoDaArea, useNotificacoes } from './lib/notificacoes-estado';
 import { cargoPode, chatApi, type ModuloCargo } from './lib/api';
 
@@ -127,7 +124,6 @@ const MENU: ItemMenu[] = [
   { id: 'cargos', rotulo: 'Cargos', grupo: 'escritorio', icone: BadgeCheck, visivel: (s) => s.permissoes.admin },
   { id: 'auditoria', rotulo: 'Auditoria', grupo: 'escritorio', icone: ShieldCheck, visivel: (s) => s.permissoes.admin },
   { id: 'chat', rotulo: 'Chat da equipe', grupo: 'escritorio', icone: MessagesSquare, visivel: () => true },
-  { id: 'pedagio', rotulo: 'Pedágio', grupo: 'escritorio', icone: HeartHandshake, visivel: () => CONTRIBUIDORES.length > 0 },
   { id: 'configuracoes', rotulo: 'Configurações', grupo: 'escritorio', icone: Settings, visivel: () => true },
 ];
 
@@ -190,7 +186,7 @@ export function App() {
   const [sidebarCurta, setSidebarCurta] = useState<boolean>(() => {
     try {
       const salvo = window.localStorage.getItem('rito-sidebar');
-      return salvo ? salvo === 'curta' : true;
+      return salvo ? salvo === 'curta' : window.innerWidth < 1080;
     } catch {
       return true;
     }
@@ -428,7 +424,7 @@ export function App() {
   if (verificando) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f5f5f3] rito-shell text-sm text-neutral-500">
-        Carregando painel do Rito...
+        Carregando painel…
       </div>
     );
   }
@@ -517,39 +513,27 @@ export function App() {
           )}
         </button>
 
-        {/* Identidade Rito no topo */}
+        {/* Identidade do escritório */}
         <div className={sidebarCurta ? 'mb-2' : 'px-3.5 mb-2.5'}>
           <button
             type="button"
             onClick={() => irPara('radar')}
             onMouseEnter={(e) =>
-              mostrarTooltip(e.currentTarget, 'rito', { subtitulo: sessao.conta.nome })
+              mostrarTooltip(e.currentTarget, sessao.conta.nome, { subtitulo: 'Voltar ao início' })
             }
             onFocus={(e) =>
-              mostrarTooltip(e.currentTarget, 'rito', { subtitulo: sessao.conta.nome })
+              mostrarTooltip(e.currentTarget, sessao.conta.nome, { subtitulo: 'Voltar ao início' })
             }
             onBlur={() => setTooltipRail(null)}
-            aria-label={`Rito — ${sessao.conta.nome}`}
+            aria-label={`${sessao.conta.nome} — Início`}
             className={`flex items-center transition cursor-pointer ${
               sidebarCurta
                 ? 'w-10 h-10 rounded-2xl justify-center hover:scale-105 active:scale-95'
                 : 'w-full gap-2.5 px-2 py-1.5 rounded-2xl hover:bg-black/[0.035] [html.tema-escuro_&]:hover:bg-white/[0.05] text-left'
             }`}
           >
-            <MarcaRito
-              bater={secao}
-              className="w-9 h-9 rounded-[12px] shadow-[0_4px_12px_-4px_rgba(21,24,30,0.3)] shrink-0"
-            />
-            {!sidebarCurta && (
-              <div className="min-w-0 flex-1">
-                <div className="text-[11px] text-neutral-400 leading-none truncate">
-                  {sessao.conta.nome}
-                </div>
-                <div className="font-marca text-[17px] font-semibold tracking-tight leading-tight text-[#15181e] rito-texto-principal mt-0.5">
-                  Rito
-                </div>
-              </div>
-            )}
+            <Monograma className="h-10 w-8 shrink-0" />
+            {!sidebarCurta && <NomeEscritorio />}
           </button>
         </div>
 
@@ -699,7 +683,7 @@ export function App() {
                           >
                             {aqui && (
                               <span aria-hidden="true" className="rito-martelinho absolute -left-[7px] top-1/2 -translate-y-1/2 w-[15px] h-[15px] rounded-full bg-[#17191e] text-white flex items-center justify-center [html.tema-escuro_&]:bg-white [html.tema-escuro_&]:text-[#17191e]">
-                                <Gavel className="w-[9px] h-[9px]" strokeWidth={2.4} />
+                                <span className="h-1.5 w-1.5 rounded-full bg-current" />
                               </span>
                             )}
                             <span className="truncate">{sb.rotulo}</span>
@@ -830,7 +814,7 @@ export function App() {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar limpa estilo Apple: Título + Data | Switcher Sol/Lua central | Busca + Ações + CTA */}
         <header className="sticky top-0 z-20 relative bg-[#f5f5f3]/86 rito-topbar backdrop-blur-md px-4 md:px-7 py-3 flex items-center justify-between gap-3 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] transition-colors duration-200">
-          {/* Esquerda: Menu mobile + Título da página + Data */}
+          {/* Navegação e data */}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -841,6 +825,7 @@ export function App() {
               {menuAberto ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
 
+            <Monograma className="md:hidden w-5 h-7 shrink-0" />
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white rito-chip-suave border border-black/[0.06] px-2.5 py-1 text-[11px] font-medium text-neutral-500 tabular-nums shadow-[0_1px_2px_rgba(21,24,30,0.03)]">
                 <CalendarDays className="w-3 h-3 opacity-70" />
@@ -932,6 +917,7 @@ export function App() {
         {/* Menu mobile */}
         {menuAberto && (
           <div className="md:hidden bg-white rito-sidebar mx-3 mb-2 rounded-2xl px-4 py-4 space-y-4">
+            <div className="flex items-center px-2 gap-2"><Monograma className="w-6 h-8" /><NomeEscritorio /></div>
             {gruposVisiveis.map((grupo) => (
               <div key={grupo.id} className="space-y-1">
                 <div className="px-3 text-[10.5px] font-medium uppercase tracking-[0.08em] text-neutral-400">
@@ -948,6 +934,7 @@ export function App() {
                         irPara(item.id);
                         setMenuAberto(false);
                       }}
+                      aria-current={ativo ? 'page' : undefined}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium cursor-pointer ${
                         ativo
                           ? 'bg-white/90 text-[#17191e] ring-1 ring-white [html.tema-escuro_&]:bg-white/12 [html.tema-escuro_&]:text-white'
@@ -1012,7 +999,6 @@ export function App() {
                 <PaginaEquipeArea sessao={sessao} secao={secao as 'equipes' | 'equipe' | 'auditoria' | 'cargos'} />
               )}
               {secao === 'chat' && <PaginaChatEquipe sessao={sessao} onLidas={atualizarChat} />}
-              {secao === 'pedagio' && <PaginaPedagio />}
               {secao === 'processos' && (
                 <PaginaProcessos
                   sessao={sessao}

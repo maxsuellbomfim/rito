@@ -57,7 +57,7 @@ export function ModelosPecas({ config, onFechar, onUsar }: { sessao: SessaoRito;
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#1c2026]">Modelos de peça</h1>
-          <p className="mt-0.5 text-xs text-neutral-500">Suba os modelos do escritório (Word .docx, .txt ou .md). Eles aparecem em “Nova peça”, já com os campos que o Rito preenche.</p>
+          <p className="mt-0.5 text-xs text-neutral-500">Suba os modelos do escritório (Word .docx, .txt ou .md). Eles aparecem em “Nova peça”, já com os campos que o sistema preenche.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={onFechar} className={botaoSec}><X className="w-3.5 h-3.5" /> Voltar às peças</button>
@@ -83,7 +83,7 @@ export function ModelosPecas({ config, onFechar, onUsar }: { sessao: SessaoRito;
       </section>
 
       <section className="card-superficie space-y-3 rounded-[26px] p-5">
-        <h2 className="text-base font-semibold text-[#1c2026]">Padrão do Rito <span className="text-sm font-normal text-neutral-400">({padrao.length})</span></h2>
+        <h2 className="text-base font-semibold text-[#1c2026]">Modelos do sistema <span className="text-sm font-normal text-neutral-400">({padrao.length})</span></h2>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {padrao.map((m) => <CartaoModelo key={String(m.id)} m={m} onUsar={() => void onUsar(m.id, m.nome)} onVer={() => void ver(m)} />)}
         </div>
@@ -217,7 +217,7 @@ function SubirModelo({ config, onFechar, onSalvo }: { config: ConfigPecas | null
             </label>
             <label className="flex items-start gap-2 text-xs text-neutral-600">
               <input type="checkbox" className="mt-0.5" checked={converter} onChange={(e) => { setConverter(e.target.checked); if (arquivo) void analisar(arquivo, e.target.checked); }} />
-              <span>Transformar marcadores em campos: <span className="font-mono">[NOME DO CLIENTE]</span>, <span className="font-mono">«VARA»</span>, <span className="font-mono">&lt;&lt;CPF&gt;&gt;</span> viram campos que o Rito preenche com os dados do processo.</span>
+              <span>Transformar marcadores em campos: <span className="font-mono">[NOME DO CLIENTE]</span>, <span className="font-mono">«VARA»</span>, <span className="font-mono">&lt;&lt;CPF&gt;&gt;</span> viram campos que o sistema preenche com os dados do processo.</span>
             </label>
             {erro && <p className="flex items-start gap-1.5 text-xs text-red-700"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{erro}</p>}
             {previa && (

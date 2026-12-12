@@ -1,5 +1,5 @@
 // Resultado das campanhas da Meta (Clientes > Campanhas): gasto e leads da conta de anúncios cruzados com os leads do
-// Rito daquela campanha e quantos viraram cliente (e com processo). Só leitura; só o responsável vê.
+// sistema daquela campanha e quantos viraram cliente (e com processo). Só leitura; só o responsável vê.
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ErroApi } from '../lib/api';
@@ -34,7 +34,7 @@ export function CampanhasMeta() {
           {dados.aviso && <p className="text-[11px] text-[#8a5a00]">{dados.aviso}</p>}
           <div className="grid sm:grid-cols-4 border-y border-[var(--sl-linha)] divide-x divide-[var(--sl-linha)]">
             {[
-              ['Gasto', moeda(dados.total.gasto)], ['Leads no Rito', num(dados.total.leads_rito)],
+              ['Gasto', moeda(dados.total.gasto)], ['Leads no sistema', num(dados.total.leads_rito)],
               ['Viraram cliente', num(dados.total.clientes)],
               ['Custo por cliente', dados.total.gasto != null && dados.total.clientes ? moeda(Math.round((dados.total.gasto / dados.total.clientes) * 100) / 100) : '—'],
             ].map(([r, v]) => (
@@ -47,7 +47,7 @@ export function CampanhasMeta() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead className="text-left text-[11px] text-neutral-500">
-                  <tr>{['Campanha', 'Gasto', 'Cliques', 'Leads (Meta)', 'Leads no Rito', 'Clientes', 'Com processo', 'Custo/lead', 'Custo/cliente'].map((h) => <th key={h} className="px-2 py-1.5 font-medium">{h}</th>)}</tr>
+                  <tr>{['Campanha', 'Gasto', 'Cliques', 'Leads (Meta)', 'Leads no sistema', 'Clientes', 'Com processo', 'Custo/lead', 'Custo/cliente'].map((h) => <th key={h} className="px-2 py-1.5 font-medium">{h}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-black/[0.05]">
                   {dados.campanhas.map((c) => (

@@ -16,7 +16,7 @@ const fone = (n: string | null) => {
   return sem55.length === 11 ? `(${sem55.slice(0, 2)}) ${sem55.slice(2, 7)}-${sem55.slice(7)}` : sem55.length === 10 ? `(${sem55.slice(0, 2)}) ${sem55.slice(2, 6)}-${sem55.slice(6)}` : n || '';
 };
 const CORRELACAO: Record<ProcessoDoContato['correlacao'], { rotulo: string; tom: string; ajuda: string }> = {
-  vinculado: { rotulo: 'Vinculado', tom: 'bg-emerald-50 text-emerald-700', ajuda: 'Ligado a este cliente no Rito.' },
+  vinculado: { rotulo: 'Vinculado', tom: 'bg-emerald-50 text-emerald-700', ajuda: 'Ligado a este cliente no sistema.' },
   documento: { rotulo: 'CPF/CNPJ nas partes', tom: 'bg-indigo-50 text-indigo-700', ajuda: 'O CPF/CNPJ do cliente aparece nas partes do processo (PJe), mas ele ainda não está ligado.' },
   nome: { rotulo: 'Nome nas partes', tom: 'bg-amber-50 text-amber-800', ajuda: 'O nome completo aparece nas partes. Pode ser homônimo: confira antes de ligar.' },
 };

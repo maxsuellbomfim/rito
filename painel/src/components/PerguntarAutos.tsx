@@ -1,4 +1,4 @@
-// "Perguntar aos autos" (api/src/autos.js): o advogado pergunta e o Rito responde com base nos documentos do processo,
+// "Perguntar aos autos" (api/src/autos.js): o advogado pergunta e o sistema responde com base nos documentos do processo,
 // citando a peça e a página de cada afirmação. Os documentos são baixados pelo MNI com a credencial do advogado,
 // convertidos no servidor e não ficam guardados; à IA vão só os trechos que respondem à pergunta.
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
@@ -128,7 +128,7 @@ export function PerguntarAutos({ processoId }: { processoId: number }) {
       {docs === null && !erro ? (
         <p className="flex items-center gap-1.5 text-xs text-neutral-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Carregando a lista de documentos…</p>
       ) : sigiloso ? (
-        <p className="text-xs text-neutral-500">Processo em segredo de justiça: o Rito não lê os documentos. Consulte no PJe.</p>
+        <p className="text-xs text-neutral-500">Processo em segredo de justiça: o sistema não lê os documentos. Consulte no PJe.</p>
       ) : docs && docs.length === 0 ? (
         <div className="space-y-2">
           <p className="text-xs text-neutral-500">Ainda não há lista de documentos. Consulte o processo pelo MNI (com a sua credencial do PJe) para começar.</p>
@@ -158,7 +158,7 @@ export function PerguntarAutos({ processoId }: { processoId: number }) {
                   </label>
                 </li>
               ))}
-              <li className="px-2 pt-1 text-[10px] text-neutral-400">Até 8. Sem escolha, o Rito pega as decisões e os documentos cujo nome casa com a pergunta.</li>
+              <li className="px-2 pt-1 text-[10px] text-neutral-400">Até 8. Sem escolha, o sistema pega as decisões e os documentos cujo nome casa com a pergunta.</li>
             </ul>
           )}
           <form onSubmit={(e) => void perguntar(e)} className="flex gap-2">

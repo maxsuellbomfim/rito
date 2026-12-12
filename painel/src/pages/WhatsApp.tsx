@@ -699,7 +699,7 @@ function AbaIa(props: {
                   placeholder={
                     info.pode_guardar_chave
                       ? 'cole a chave para trocar (ela não volta para a tela)'
-                      : 'servidor sem RITO_CHAVE_SEGREDOS: configure a chave no .env do servidor'
+                      : 'chave de segurança ausente no servidor. Consulte o administrador.'
                   }
                   className={`${campoCls} font-mono`}
                 />
@@ -962,7 +962,7 @@ function ContaClaude(props: {
     }
   }
   async function sair() {
-    if (!window.confirm('Sair da conta da Claude? O Claude Code continua logado no servidor; só o Rito deixa de usar.')) return;
+    if (!window.confirm('Sair da conta da Claude? O Claude Code continua logado no servidor; só o sistema deixa de usar.')) return;
     setOcupado(true);
     try {
       await whatsappApi.sairContaClaude();
