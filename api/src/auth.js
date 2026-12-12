@@ -6,6 +6,8 @@
 // Quais processos cada advogado/estagiário vê: usuarios.acesso_processos = todos | selecionados (o dono escolhe), mais
 // os processos de que é responsável e os compartilhados com ele (migracoes/008, aplicado pelo banco).
 import crypto from 'node:crypto';
+import { ipDe } from './ip-requisicao.js';
+export { ipDe };
 import { banco, bancoAberto, query, linha, linhas, transacao } from './db.js';
 import { falha, texto, opcao, inteiro, verificarSetupTokenCadastro } from './http.js';
 
@@ -93,15 +95,6 @@ setInterval(() => { if (bancoAberto()) banco().query('DELETE FROM sessoes WHERE 
 
 // ---------- sessões ----------
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
-const PROXIES = Math.max(0, Number(process.env.TRUST_PROXY) || 0);
-export function ipDe(req) {
-  if (PROXIES > 0) {
-    const cadeia = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
-    const ip = cadeia[cadeia.length - PROXIES];
-    if (ip) return ip;
-  }
-  return req.socket.remoteAddress || '';
-}
 function lerCookie(req, nome) {
   for (const parte of String(req.headers.cookie || '').split(';')) {
     const [k, ...v] = parte.trim().split('=');

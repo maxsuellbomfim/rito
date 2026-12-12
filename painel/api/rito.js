@@ -1,5 +1,6 @@
 // A API e os dados são privados. As migrações rodam separadamente com outro papel.
 import crypto from 'node:crypto';
+import { ipDe } from '../servidor/src/ip-requisicao.js';
 import { tratar } from '../servidor/server.js';
 import { banco, conferirPapelDaAplicacao } from '../servidor/src/db.js';
 import { rodada } from '../servidor/src/monitor.js';
@@ -34,7 +35,7 @@ async function rotina() {
   } finally { db.release(true); }
 }
 async function limitarLogin(req) {
-  const ip = String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '-').split(',').at(-1).trim();
+  const ip = ipDe(req) || '-';
   const chave = crypto.createHash('sha256').update(ip).digest('hex');
   const {rows:[r]} = await banco().query(`INSERT INTO rito.tentativas_rito AS t (chave,ate,quantidade)
     VALUES ($1,now()+interval '15 minutes',1) ON CONFLICT(chave) DO UPDATE SET
