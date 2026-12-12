@@ -5,6 +5,7 @@
 // Se uma consulta de dados rodar sem conta definida, o banco dá erro (nunca devolve dados de outro escritório).
 import crypto from 'node:crypto';
 import pg from 'pg';
+import { readFileSync } from 'node:fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 pg.types.setTypeParser(1082, (v) => v); // date → 'AAAA-MM-DD'
@@ -26,8 +27,16 @@ export function abrirBanco(url = process.env.DATABASE_URL) {
   if (!url) throw new Error('Falta DATABASE_URL no .env (endereço do PostgreSQL).');
   if (PAPEL && !/^[a-z_][a-z0-9_]{0,62}$/.test(PAPEL)) throw new Error('DB_PAPEL inválido.');
   if (!/^[A-Za-z_/+-]{1,60}$/.test(FUSO)) throw new Error('APP_TIMEZONE inválido.');
+  let ssl;
+  if (process.env.VERCEL === '1') {
+    const endereco = new URL(url);
+    for (const chave of ['sslmode','sslcert','sslkey','sslrootcert','ssl']) endereco.searchParams.delete(chave);
+    url = endereco.href;
+    ssl = { ca: readFileSync(new URL('./ca-supabase.crt', import.meta.url), 'utf8'), rejectUnauthorized: true };
+  }
   pool = new pg.Pool({
     connectionString: url,
+    ...(ssl ? { ssl } : {}),
     max: Number(process.env.PG_MAX_CONEXOES) || 10,
     // statement_timeout: uma consulta presa não segura a conexão (o pool é pequeno e comConta a usa a requisição
     // inteira). idle_in_transaction: transação esquecida aberta é derrubada. 0 desliga (PG_TEMPO_CONSULTA_MS=0).
