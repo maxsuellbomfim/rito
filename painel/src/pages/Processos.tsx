@@ -198,7 +198,7 @@ export function PaginaProcessos({ sessao, buscaGlobal, onAtualizarResumo, onAbri
       }>
         {carregando && !processos.length ? <div className="k-tabela-caixa"><div className="k-vazio">Carregando processos…</div></div> : (
           <Tabela colunas={colProc} linhas={lista} chave={(p) => p.id} onLinha={(p) => abrir(p.id)} reiniciarCom={`${aba}|${buscaLocal}`} rotulo="processos" porPagina={15}
-            vazio={<Vazio icone={Briefcase} titulo="Nenhum processo aqui">Cadastre pelo número CNJ: o Rito descobre o tribunal e acompanha o DataJud.</Vazio>} />
+            vazio={<Vazio icone={Briefcase} titulo="Nenhum processo aqui">Cadastre pelo número CNJ: o PautaPro descobre o tribunal e acompanha o DataJud.</Vazio>} />
         )}
       </Grupo>
 

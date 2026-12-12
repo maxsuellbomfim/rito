@@ -125,7 +125,7 @@ export function PaginaEquipe({ alvoAcoes, alvoMeio }: { alvoAcoes?: HTMLElement 
               type="button"
               onClick={() => {
                 void navigator.clipboard.writeText(
-                  `Acesso Rito\nE-mail: ${criadoRecente.email}\nSenha provisória: ${criadoRecente.senha}`,
+                  `Acesso PautaPro\nE-mail: ${criadoRecente.email}\nSenha provisória: ${criadoRecente.senha}`,
                 );
                 setCopiado(true);
               }}

@@ -1,0 +1,125 @@
+@font-face {font-family: 'Pauta Display'; src: url('/fontes/pp-caslon.ttf') format('truetype'); font-display: swap}
+@font-face {font-family: 'Pauta Marca'; src: url('/fontes/pp-poppins.ttf') format('truetype'); font-weight: 600; font-display: swap}
+/* Identidade PautaPro · MB Soluções Jurídicas */
+html:not(.tema-escuro) .rito-shell {
+  background: #f6f6f8 !important;
+  --r-primario: #151c39;
+  --r-primario-hover: #243256;
+  --r-acento: #a55a0b;
+  --r-acento-escuro: #884608;
+  --r-acento-tinta: #fff1da;
+  --r-acento-borda: #eed6b1;
+  --r-tinta: #141a33;
+}
+html:not(.tema-escuro) .rito-shell .sl-palco {
+  --sl-tinta: #141b35;
+  --sl-grupo: #e9ebf1;
+  --sl-interno: #fff;
+  --sl-cafe: #141b35;
+  --sl-icone: #f0f2f6;
+  --sl-acento: #aa600c;
+  --sl-suave: #656c80;
+}
+html.tema-escuro .rito-shell {
+  background: #0d1224 !important;
+  --r-primario: #2a3658;
+  --r-primario-hover: #37446a;
+  --r-acento: #edb55b;
+  --r-acento-tinta: #31283a;
+  --r-acento-borda: #705032;
+}
+html.tema-escuro .rito-shell .sl-palco {
+  --sl-grupo: #151d35;
+  --sl-interno: #1b2540;
+  --sl-cafe: #263358;
+  --sl-icone: #25304c;
+  --sl-acento: #efb558;
+  --sl-suave: #adb5c7;
+}
+.rito-shell .sl-tribuna {
+  background: radial-gradient(ellipse at top right, #2b3b64, transparent 70%), #131831 !important;
+  color: #fffdf8;
+}
+html:not(.tema-escuro) .rito-shell .k-botao-escuro, html:not(.tema-escuro) .rito-shell .btn-primario-rito {
+  background-color: #141c38 !important;
+  color: #fff !important;
+}
+.rito-shell :focus-visible, .k-auth :focus-visible { outline: 2px solid #ce902d; outline-offset: 2px; }
+
+.pp-nome {font: 600 22px/1.2 'Pauta Marca', sans-serif; color: #fff; letter-spacing: -.04em; white-space: nowrap}
+.pp-nome b {color: #f1a539; font-weight: inherit}
+.pp-assinatura {display: flex; align-items: center; gap: 12px; color: #e8cc93; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600}
+.pp-assinatura img {width: 24px; height: auto}
+.rito-sidebar .pp-assinatura {font-size: 9px; letter-spacing: .12em; justify-content: center; margin: 10px auto 6px; gap: 9px}
+.rito-sidebar .pp-assinatura img {width: 16px}
+.pp-compacta .pp-assinatura span {display:none}
+html body .rito-shell .rito-sidebar {
+  background: linear-gradient(174deg, #16213e, #13132b);
+  color: white;
+  border-color: #222c48;
+  box-shadow: 0 5px 24px #10183112;
+  --r-acento: #b86611;
+}
+.rito-sidebar .rito-divisor {border-color: #ffffff25 !important}
+.rito-sidebar nav button, .rito-sidebar div.space-y-1 > button {color: #e3e7f2 !important}
+.rito-sidebar nav button:hover, .rito-sidebar div.space-y-1 > button:hover {background: #ffffff12 !important}
+.rito-sidebar nav button:is([aria-current="page"],[aria-expanded="true"]), .rito-sidebar div.space-y-1 > button[aria-current="page"] {
+  background: #ffffff18 !important;
+  box-shadow: none !important;
+  color: #ffcf85 !important;
+}
+.rito-sidebar .text-neutral-400, .rito-sidebar nav .text-neutral-500 {color:#bdc4d7 !important}
+.rito-sidebar .rito-chip-suave {background:#ffffff0d !important}
+.rito-sidebar .rito-chip-suave .rito-texto-principal {color: white !important}
+.rito-sidebar .rito-chip-suave .rito-texto-secundario {color:#c9cde0 !important}
+.rito-sidebar .rito-chip-suave button:hover {background-color:#ffffff18 !important}
+.rito-sidebar nav button span.tabular-nums:not(.text-white) {color:#ffcf85 !important}
+.rito-sidebar button[aria-label^="PautaPro"] {color:white}
+.rito-sidebar .rito-btn-circulo {color:#40496a; background:#fff}
+.rito-sidebar .rito-martelinho {color:#f1a539; background:#151b34}
+.pp-mobile-icon {color:#c37a13}
+html body .k-auth.k-pagina {background: #faf9f5}
+html body .k-auth .k-auth-palco {
+  max-width:none; padding:0; gap:0; grid-template-columns:1.07fr 1fr;
+  align-content:stretch; align-items:center;
+}
+.k-auth .k-auth-texto {
+  background: radial-gradient(circle at 100% 10%,#273557,transparent 60%),linear-gradient(155deg,#111830,#13132d 70%,#201d3c);
+  isolation:isolate; position:relative; overflow:hidden;
+  padding:clamp(40px,6vw,120px); gap:42px;
+}
+.k-auth-texto:before {content:''; position:absolute; width:96%; height:110%; right:-37%; bottom:-30%; transform:rotate(-12deg); z-index:-1; opacity:.055; background:url('/pp-simbolo.svg') center/contain no-repeat}
+.k-auth .pp-nome {font-size:32px}
+.pp-manifesto small,.pp-eyebrow {font-size:11px; letter-spacing:.17em; font-weight:700; color:#dbb978}
+.pp-eyebrow {color:#865017}
+.pp-eyebrow:before {display:inline-block; content:''; transform:rotate(45deg); background:#c98821; width:7px; height:7px; margin-right:12px}
+.k-auth .k-auth-texto h1,.k-auth .k-auth-form h2 {font:400 clamp(48px,5.15vw,92px)/1.025 'Pauta Display',Georgia,serif; letter-spacing:-.03em; margin:22px 0 0}
+.k-auth .k-auth-texto h1 em {color:#ecc37d; font-style:normal; display:block}
+html .k-auth .k-auth-form {
+  justify-self:center; margin:40px 0; width:min(410px,84%); height:auto;
+  border:0; border-radius:0; background:transparent; padding:0; box-shadow:none;
+  --sl-tinta:#171b34; --sl-interno:white; --sl-grupo:#eeeef3; --sl-suave:#555d71; --k-campo:white; color:#171b34;
+}
+html.tema-escuro body .k-auth.k-pagina {background:#10152b}
+html.tema-escuro .k-auth .k-auth-form {--sl-tinta:#f4f1ee;--sl-interno:#1c2745;--sl-grupo:#1d2442;--sl-suave:#bfc6d7;--k-campo:#1c2745;color:var(--sl-tinta)}
+html.tema-escuro .pp-eyebrow {color:#edc885}
+.k-auth .k-auth-form h2 {font-size:clamp(40px,4.2vw,66px);margin:0 0 12px}
+.k-auth .k-auth-form[data-largo] h2 {font-size:40px}
+.k-auth .k-auth-form .k-input {background:var(--sl-interno); border:1px solid #959cb453; padding:13px 16px; font-size:16px; border-radius:13px; min-height:50px; color:var(--sl-tinta)}
+.k-auth .k-auth-form .k-input:focus {border-color:#b77d28; box-shadow:0 0 0 3px #d7a3512b}
+.k-auth .k-auth-form .k-auth-principal {min-height:54px; margin-top:8px; background:#141c38; border-radius:14px; color:white; font-size:16px}
+.k-auth .k-auth-form .k-auth-principal:hover {background:#25355c}
+html.tema-escuro .k-auth .k-auth-form .k-auth-principal {background:#e6bb73;color:#161933}
+@media(max-width:850px){
+ html body .k-auth .k-auth-palco {grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr}
+ .k-auth .k-auth-texto {padding:26px 7%;gap:24px}
+ .k-auth .pp-nome {font-size:24px}
+ .k-auth .k-auth-texto h1 {font-size:clamp(32px,8vw,42px);margin:0}
+ .k-auth .k-auth-marca svg {width:30px;height:34px}
+ .k-auth .pp-manifesto small {display:none}
+ .k-auth .pp-assinatura {font-size:9px}
+ .k-auth .pp-assinatura img {width:15px}
+ html .k-auth .k-auth-form {margin:32px auto;width:min(86%,440px)}
+ .k-auth .k-auth-form h2 {font-size:40px}
+}
+@media(max-width:450px){.pp-mobile-icon{display:none}}

@@ -471,7 +471,7 @@ function AdicionarDecisao({ onFechar, onSalvo }: { onFechar: () => void; onSalvo
           <input type="file" accept=".pdf,.html,.htm,.txt,application/pdf,text/html,text/plain" className="hidden" onChange={(e) => setArquivo(e.target.files?.[0] || null)} />
         </label>
         {!arquivo && <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} placeholder="…ou cole aqui o texto da decisão" className={CLASSE_INPUT} />}
-        <p className="text-[10px] text-neutral-400">CPF e CNPJ são mascarados antes de guardar. Documento escaneado (sem texto) não entra: o Rito não faz OCR.</p>
+        <p className="text-[10px] text-neutral-400">CPF e CNPJ são mascarados antes de guardar. Documento escaneado (sem texto) não entra: o PautaPro não faz OCR.</p>
         {erro && <p className="text-xs text-red-700">{erro}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onFechar} className={SECUNDARIO}>Cancelar</button>
