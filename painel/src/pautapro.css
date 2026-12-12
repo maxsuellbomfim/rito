@@ -123,3 +123,16 @@ html.tema-escuro .k-auth .k-auth-form .k-auth-principal {background:#e6bb73;colo
  .k-auth .k-auth-form h2 {font-size:40px}
 }
 @media(max-width:450px){.pp-mobile-icon{display:none}}
+
+.rito-sidebar .pp-escritorio {
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@media (min-width:851px) and (max-height:730px) {
+  .k-auth .k-auth-texto {padding-block:clamp(26px,6vh,45px);gap:22px}
+  .k-auth .k-auth-texto h1 {font-size:clamp(44px,min(5.15vw,10vh),68px);margin-top:14px;text-wrap:balance}
+  html .k-auth .k-auth-form {margin-block:24px}
+}

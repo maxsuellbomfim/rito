@@ -535,7 +535,7 @@ export function App() {
             <Simbolo className="w-9 h-9 shrink-0" />
             {!sidebarCurta && (
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] text-neutral-400 leading-none truncate">
+                <div className="pp-escritorio text-neutral-400">
                   {sessao.conta.nome}
                 </div>
                 <NomeProduto />
